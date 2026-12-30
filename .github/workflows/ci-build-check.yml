@@ -1,0 +1,29 @@
+name: Build check
+
+on:
+  push:
+    branches: [ci-build-check]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain
+      - name: Build app (ad-hoc signed)
+        run: |
+          sw_vers
+          xcodebuild -version
+          SQUADDIVE_SIGN_ID=- make app
+      - run: make test
+        name: Unit tests
+
